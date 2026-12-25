@@ -30,10 +30,17 @@ h2,h3{text-wrap:balance}
 
 :root:not([data-auth=open]) .app,:root:not([data-auth=locked]) .auth{display:none!important}
 .auth{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;position:relative;isolation:isolate}
-/* Behind the login card: a picture of the portal, softened, then a red glow and dark edges */
-.auth::before,.auth::after{content:"";position:fixed;z-index:-1;pointer-events:none}
-.auth::before{inset:0;background:url(login-bg.png) left top/cover no-repeat;filter:blur(1.5px) brightness(.9) saturate(1.15)}
-.auth::after{inset:0;background:radial-gradient(circle at 50% 50%,#d4000047,#d4000000 520px),linear-gradient(135deg,#0b080800 15%,#0b080866 45%,#0b0808d9 100%)}
+/* Behind the login card: red light, a floor grid and rising embers */
+:root:not([data-auth=locked]) .auth-bg{display:none}
+.auth-bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;perspective:1500px;background:radial-gradient(60% 70% at 12% 8%,#8f0d0899,#0000),radial-gradient(55% 65% at 92% 88%,#a3150c80,#0000),radial-gradient(40% 45% at 88% 4%,#6b240566,#0000),#080404}
+.auth-bg *{position:absolute}
+.auth-bg .floor{left:-50%;right:-50%;top:62%;height:90%;background:repeating-linear-gradient(90deg,#ff41364d 0 1px,#0000 1px 80px),repeating-linear-gradient(#ff41364d 0 1px,#0000 1px 80px);transform:rotateX(74deg);transform-origin:top;mask:linear-gradient(#000,#0000 85%)}
+.auth-bg .embers{inset:0 0 -840px;background:radial-gradient(circle at 43px 419px,#ff4136 0 1.5px,#ff41364d 2.5px,#0000 6px),radial-gradient(circle at 48px 563px,#ffb199 0 1px,#ff41364d 2px,#0000 4px),radial-gradient(circle at 117px 534px,#ffb199 0 1.5px,#ff41364d 2.5px,#0000 6px),radial-gradient(circle at 140px 443px,#ffb199 0 1px,#ff41364d 2px,#0000 4px),radial-gradient(circle at 185px 449px,#ffb199 0 1.5px,#ff41364d 2.5px,#0000 6px),radial-gradient(circle at 232px 243px,#ff4136 0 2.5px,#ff41364d 3.5px,#0000 10px),radial-gradient(circle at 315px 605px,#ff4136 0 2.5px,#ff41364d 3.5px,#0000 10px),radial-gradient(circle at 320px 241px,#ffb199 0 2px,#ff41364d 3px,#0000 8px),radial-gradient(circle at 402px 311px,#ff7a5c 0 2.5px,#ff41364d 3.5px,#0000 10px),radial-gradient(circle at 433px 599px,#ff7a5c 0 1.5px,#ff41364d 2.5px,#0000 6px),radial-gradient(circle at 491px 200px,#ffb199 0 2.5px,#ff41364d 3.5px,#0000 10px),radial-gradient(circle at 525px 207px,#ff7a5c 0 2.5px,#ff41364d 3.5px,#0000 10px),radial-gradient(circle at 570px 79px,#ff4136 0 1px,#ff41364d 2px,#0000 4px),radial-gradient(circle at 619px 523px,#ff4136 0 1px,#ff41364d 2px,#0000 4px),radial-gradient(circle at 655px 336px,#ff7a5c 0 2.5px,#ff41364d 3.5px,#0000 10px),radial-gradient(circle at 723px 385px,#ff7a5c 0 2.5px,#ff41364d 3.5px,#0000 10px),radial-gradient(circle at 763px 730px,#ffb199 0 1.5px,#ff41364d 2.5px,#0000 6px),radial-gradient(circle at 798px 552px,#ff7a5c 0 1px,#ff41364d 2px,#0000 4px),radial-gradient(circle at 851px 309px,#ff4136 0 1.5px,#ff41364d 2.5px,#0000 6px),radial-gradient(circle at 869px 443px,#ffb199 0 1px,#ff41364d 2px,#0000 4px),radial-gradient(circle at 915px 515px,#ff7a5c 0 1.5px,#ff41364d 2.5px,#0000 6px),radial-gradient(circle at 998px 94px,#ff4136 0 1px,#ff41364d 2px,#0000 4px);background-size:1000px 840px;opacity:.85}
+.auth-bg .shade{inset:0;background:radial-gradient(circle at 50% 50%,#080404b3,#08040400 480px),linear-gradient(#0000 70%,#080404b3)}
+@media (prefers-reduced-motion:no-preference){
+.auth-bg .embers{animation:auth-rise 48s linear infinite}
+}
+@keyframes auth-rise{to{transform:translateY(-840px)}}
 .auth-card{width:min(400px,100%);background:#161111e0;backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:12px;box-shadow:0 24px 70px #000c,0 0 60px #d400002e;padding:30px 28px;display:grid;gap:15px}
 .auth-card h1{font-size:24px;font-weight:800;line-height:1.25}
 .auth-card .sub{margin-top:-12px}
