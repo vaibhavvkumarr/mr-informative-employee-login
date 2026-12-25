@@ -1,0 +1,13 @@
+{
+  "liveServer.settings.port": 5577,
+  "liveServer.settings.host": "127.0.0.1",
+  "liveServer.settings.ignoreFiles": [
+    ".vscode/**",
+    "**/mr-informative-tracker*.json",
+    "**/*.crswap",
+    "**/*.txt",
+    "**/*.mp4",
+    "**/*.mov",
+    "**/*.mkv"
+  ]
+}
