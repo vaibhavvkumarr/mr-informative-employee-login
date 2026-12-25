@@ -29,8 +29,12 @@ h1,h2,h3{letter-spacing:-.01em}
 h2,h3{text-wrap:balance}
 
 :root:not([data-auth=open]) .app,:root:not([data-auth=locked]) .auth{display:none!important}
-.auth{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
-.auth-card{width:min(400px,100%);background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:30px 28px;display:grid;gap:15px}
+.auth{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;position:relative;isolation:isolate}
+/* Behind the login card: a picture of the portal, softened, then a red glow and dark edges */
+.auth::before,.auth::after{content:"";position:fixed;z-index:-1;pointer-events:none}
+.auth::before{inset:0;background:url(login-bg.png) left top/cover no-repeat;filter:blur(1.5px) brightness(.9) saturate(1.15)}
+.auth::after{inset:0;background:radial-gradient(circle at 50% 50%,#d4000047,#d4000000 520px),linear-gradient(135deg,#0b080800 15%,#0b080866 45%,#0b0808d9 100%)}
+.auth-card{width:min(400px,100%);background:#161111e0;backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:12px;box-shadow:0 24px 70px #000c,0 0 60px #d400002e;padding:30px 28px;display:grid;gap:15px}
 .auth-card h1{font-size:24px;font-weight:800;line-height:1.25}
 .auth-card .sub{margin-top:-12px}
 .auth-card .primary{padding:10px;margin-top:2px}
