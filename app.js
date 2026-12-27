@@ -91,6 +91,8 @@ const nextNo = f => Math.max(0, ...shown().filter(v => v.folder === f).map(v => 
 const up = (v, p) => v.up[p] || (v.up[p] = {});
 const isReady = (v, p) => !!v.steps.render && !v.up[p]?.done && !v.up[p]?.skip;
 const allPosted = v => PLATFORMS.some(([p]) => v.up[p]?.done) && PLATFORMS.every(([p]) => v.up[p]?.done || v.up[p]?.skip);
+/** Every step ticked and posted on every planned platform. */
+const isComplete = v => S.steps.every(s => v.steps[s.id]) && allPosted(v);
 const existsToast = (f, no) => { const x = shown().find(v => v.folder === f && v.no === no); toast(`v${no} already exists in ${folderName(f)}${x.title.toLowerCase() === 'v' + no ? '' : ': ' + x.title}.`, false, x.id); };
 const taken = (f, no, except) => shown().some(v => v.folder === f && v.no === no && v.id !== except);
 function newVideo(o) {
@@ -198,7 +200,7 @@ function renderList() {
     const src = v.of && vid(v.of), rec = S.videos.filter(x => x.of === v.id).length;
     const sub = [src && `Recreation of v${src.no}, ${src.title}`, rec && plural(rec, 'recreation'), v.script && plural(words(v.script), 'word')].filter(Boolean).join(' · ');
     const name = `v${v.no} ${v.title}`;
-    rows += `<tr><td class="no">v${v.no}</td><td class="t"><button class="open" data-act="open" data-id="${v.id}" data-key="o-${v.id}">${esc(v.title || 'Untitled')}</button>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</td>`
+    rows += `<tr class="${isComplete(v) ? 'complete' : 'pending'}"><td class="no">v${v.no}</td><td class="t"><button class="open" data-act="open" data-id="${v.id}" data-key="o-${v.id}">${esc(v.title || 'Untitled')}</button>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</td>`
       + S.steps.map(s => `<td class="c" data-label="${esc(s.name)}"><input type="checkbox" class="tick" data-tick="${v.id}" data-col="${s.id}" data-key="t-${v.id}-${s.id}" aria-label="${esc(s.name + ', ' + name)}"${v.steps[s.id] ? ` checked title="${esc(v.steps[s.id])}"` : ''}></td>`).join('')
       + PLATFORMS.map(([p, pn], i) => {
         const u = v.up[p] || {};
@@ -213,7 +215,7 @@ function renderList() {
     return `<th class="c${cls}"><label>${esc(label)}<input type="checkbox" class="tick" data-colall="${c}" data-key="h-${c}" aria-label="${esc(colName(c))}, all videos on this page" title="Tick all ${can.length} on this page"${can.length && n === can.length ? ' checked' : ''}${can.length ? '' : ' disabled'}></label></th>`;
   };
   $('#list').innerHTML = `<table><thead><tr><th class="no">No.</th><th class="t">Video</th>${S.steps.map(s => head(s.id, s.name)).join('')}${PLATFORMS.map(([p, n], i) => head(p, n, i ? '' : ' first-up')).join('')}${head('all', 'All', ' all')}</tr></thead><tbody>${rows}</tbody></table>${pager(list.length)}
-    <p class="hint"><span><i></i>Rendered, waiting to be uploaded</span><span>Boxes in the heading tick every video on this page.</span><span>Hold Shift and click a second box to tick everything between.</span></p>` + otherNote();
+    <p class="hint"><span><i class="complete"></i>Everything done</span><span><i class="pending"></i>Still pending</span><span><i></i>Rendered, waiting to be uploaded</span><span>Boxes in the heading tick every video on this page.</span><span>Hold Shift and click a second box to tick everything between.</span></p>` + otherNote();
 }
 
 function otherNote() {
