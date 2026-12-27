@@ -16,6 +16,47 @@ const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOff
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const words = s => (s.trim().match(/\S+/g) || []).length;
 
+/* ---------- icons and effects ---------- */
+const icon = d => `<svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICONS = {
+  all: icon('M3 4h14v12H3zM8.3 7.4v5.2l4.2-2.6z'),
+  folder: icon('M2.8 15.5v-11h5l1.8 2.2h7.6v8.8z'),
+  add: icon('M10 4.5v11M4.5 10h11')
+};
+const MARKS = {
+  yt: '<path class="f" d="M8 5.2v13.6L19 12z"/>',
+  ig: '<rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle class="f" cx="17" cy="7" r="1.3"/>',
+  sc: '<path class="f" d="M12 2.5c3.2 0 5.2 2.3 5.2 5.3v2.4l1.9-.4.5 1.3-2 1.2c.7 2 2 3.200 3.900 3.800-.3 1.200-1.500 1.400-2.900 1.600l-.6 1.500c-1.600-.3-2.700 0-3.600.8-1.500 1.300-3.300 1.300-4.800 0-.9-.8-2-1.100-3.600-.8l-.6-1.500c-1.400-.2-2.600-.4-2.900-1.600 1.900-.6 3.200-1.800 3.900-3.800l-2-1.200.5-1.300 1.900.4V7.800c0-3 2-5.300 5.200-5.300z"/>',
+  fb: '<path class="f" d="M13.700 22v-8.300h2.900l.5-3.500h-3.400V8c0-1.100.4-1.800 1.900-1.800h1.700V3.100C16.900 3 15.900 3 15 3c-2.900 0-4.900 1.700-4.900 4.700v2.500H7v3.500h3.100V22z"/>'
+};
+const mark = p => `<svg class="mark ${p}" viewBox="0 0 24 24" aria-hidden="true">${MARKS[p]}</svg>`;
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+// The light on the platform cards, the video rows and the login card follows the pointer
+document.addEventListener('pointermove', e => {
+  const el = e.target.closest?.('.platforms button,#list tbody tr:not(.group),.auth-card');
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--x', e.clientX - r.left + 'px'); el.style.setProperty('--y', e.clientY - r.top + 'px');
+}, { passive: true });
+const meters = box => [...box.querySelectorAll('.meter i')].map(i => i.style.width);
+/** The page is redrawn after every change, so slide each bar from its old length to the new one. */
+function slideMeters(box, old) {
+  if (calm.matches) return;
+  box.querySelectorAll('.meter i').forEach((i, n) => {
+    const from = old[n] || '0%', to = i.style.width;
+    if (from !== to) i.animate([{ width: from }, { width: to }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  });
+}
+const flash = (sel, cls) => document.querySelector(sel)?.classList.add(cls);
+
+/* ---------- dark and light theme ---------- */
+const themeNow = () => document.documentElement.dataset.theme;
+function setTheme(t) {
+  document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
+  document.querySelectorAll('.themes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === themeNow()));
+}
+setTheme(themeNow());
+
 /* ---------- state ---------- */
 const blank = () => ({
   v: 1, updatedAt: 0,
@@ -129,7 +170,7 @@ function pager(total) {
   if (n < 2) return '';
   const from = ui.page * PER_PAGE;
   return `<nav class="pager" aria-label="Pages"><button data-act="page" data-id="${ui.page - 1}" data-key="pg-prev"${ui.page ? '' : ' disabled'}>Previous page</button>
-    <label>Page <select id="page-pick">${Array.from({ length: n }, (_, i) => `<option value="${i}"${i === ui.page ? ' selected' : ''}>${i + 1}</option>`).join('')}</select> of ${n}</label>
+    <label>Page <select id="page-pick" style="--cols:${Math.min(n, 6)}">${Array.from({ length: n }, (_, i) => `<option value="${i}"${i === ui.page ? ' selected' : ''}>${i + 1}</option>`).join('')}</select> of ${n}</label>
     <span class="sub">${from + 1} to ${Math.min(from + PER_PAGE, total)} of ${plural(total, 'video')}</span>
     <button class="primary" data-act="page" data-id="${ui.page + 1}" data-key="pg-next"${ui.page < n - 1 ? '' : ' disabled'}>Next page</button></nav>`;
 }
@@ -147,21 +188,23 @@ function render() {
   const scope = inFolder();
 
   $('#folders').innerHTML = [{ id: 'all', name: 'All videos' }, ...shownFolders()].map(f =>
-    `<button data-act="folder" data-id="${esc(f.id)}" data-key="f-${esc(f.id)}" aria-current="${ui.folder === f.id}"><span>${esc(f.name)}</span><span class="n">${f.id === 'all' ? shown().length : shown().filter(v => v.folder === f.id).length}</span></button>`
-  ).join('') + '<button class="new" data-act="new-folder">+ New folder</button>';
+    `<button data-act="folder" data-id="${esc(f.id)}" data-key="f-${esc(f.id)}" aria-current="${ui.folder === f.id}">${f.id === 'all' ? ICONS.all : ICONS.folder}<span>${esc(f.name)}</span><span class="n">${f.id === 'all' ? shown().length : shown().filter(v => v.folder === f.id).length}</span></button>`
+  ).join('') + '<button class="new" data-act="new-folder">' + ICONS.add + '<span>New folder</span></button>';
 
   $('#heading').innerHTML = ui.folder === 'all' ? '<h2>All videos</h2>'
     : `<h2>${esc(folderName(ui.folder))}</h2><button class="quiet" data-act="rename-folder">Rename</button>`
       + (!scope.length && S.folders.length > 1 ? '<button class="quiet danger" data-act="delete-folder">Delete folder</button>' : '');
 
+  const bars = meters($('#platforms'));
   $('#platforms').innerHTML = PLATFORMS.map(([p, name]) => {
     const total = scope.filter(v => !v.up[p]?.skip).length, done = scope.filter(v => v.up[p]?.done && !v.up[p]?.skip).length;
     const ready = scope.filter(v => isReady(v, p)).length;
     return `<button data-act="platform" data-id="${p}" data-key="p-${p}" aria-pressed="${ui.platform === p}" title="Show only videos not yet on ${name}">
-      <span class="name">${name}</span><span class="count">${done} <small>of ${total} uploaded</small></span>
+      <span class="name">${mark(p)}${name}</span><span class="count">${done} <small>of ${total} uploaded</small></span>
       <span class="meter"><i style="width:${total ? done / total * 100 : 0}%"></i></span>
       <span class="todo">${ready ? `${ready} ready to post` : 'Nothing waiting'}</span></button>`;
   }).join('');
+  slideMeters($('#platforms'), bars);
 
   $('#filters').innerHTML = Object.entries(FILTERS).map(([k, [name, fn]]) =>
     `<button data-act="filter" data-id="${k}" data-key="fl-${k}" aria-pressed="${ui.filter === k}">${name}<span class="n">${scope.filter(fn).length}</span></button>`).join('')
@@ -176,6 +219,7 @@ function render() {
   renderList();
   renderDisk();
   renderDailyButton();
+  renderRail();
   if ($('#daily').open) drawDaily();
   if (key) document.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
 }
@@ -205,7 +249,7 @@ function renderList() {
       + PLATFORMS.map(([p, pn], i) => {
         const u = v.up[p] || {};
         return `<td class="c${i ? '' : ' first-up'}" data-label="${pn}">` + (u.skip
-          ? `<button class="skip" data-act="open" data-id="${v.id}" title="Not planned for ${pn}. Click to change.">skip</button>`
+          ? `<button class="skip" data-act="unskip" data-id="${p}:${v.id}" title="Not planned for ${pn}. Click to plan it.">skip</button>`
           : `<input type="checkbox" class="tick${isReady(v, p) ? ' ready' : ''}" data-tick="${v.id}" data-col="${p}" data-key="t-${v.id}-${p}" aria-label="${esc(`${pn}, ${name}`)}"${u.done ? ` checked title="Uploaded ${esc(u.date || '')}"` : ''}>`) + '</td>';
       }).join('')
       + `<td class="c all" data-label="All"><input type="checkbox" class="tick" data-tick="${v.id}" data-col="all" data-key="t-${v.id}-all" aria-label="${esc('All platforms, ' + name)}" title="All platforms"${allPosted(v) ? ' checked' : ''}${canTick(v, 'all') ? '' : ' disabled'}></td></tr>`;
@@ -271,14 +315,6 @@ function drawDrawer() {
   const fresh = ui.fresh === v.id;
   const root = v.of && vid(v.of) ? vid(v.of) : v;
   const family = [root, ...S.videos.filter(x => x.of === root.id)].filter(x => x.id !== v.id);
-  const uploads = `<section><h3>Uploads</h3>${PLATFORMS.map(([p, n]) => {
-      const u = v.up[p] || {};
-      return `<div class="up${u.skip ? ' off' : ''}"><label class="chk"><input type="checkbox" class="tick" data-dtick="${p}" data-key="d-${p}"${u.done ? ' checked' : ''}${u.skip ? ' disabled' : ''}>${n}</label>`
-        + (u.skip ? '<span class="sub">Not planned</span><span></span>'
-          : `<input type="date" data-u="${p}" data-p="date" value="${esc(u.date || '')}" aria-label="${n} upload date"${u.done ? '' : ' disabled'}>
-             <input type="url" data-u="${p}" data-p="link" value="${esc(u.link || '')}" placeholder="Paste link" aria-label="${n} link">`)
-        + `<span>${!u.skip && /^https?:\/\//i.test(u.link || '') ? `<a href="${esc(u.link)}" target="_blank" rel="noopener">Open</a>` : `<button class="quiet" data-act="skip" data-id="${p}" data-key="s-${p}"${u.done ? ' disabled' : ''}>${u.skip ? 'Plan it' : 'Skip'}</button>`}</span></div>`;
-    }).join('')}</section>`;
   const script = `<section class="sheet"><div class="sheet-head"><h3>Script</h3><span class="sub" id="count"></span></div>
       <textarea class="script" data-f="script" placeholder="Write or paste your script here. It saves as you type." aria-label="Script">${esc(v.script)}</textarea>
       <div class="sheet-foot"><button class="read" data-act="read">Read for voice over</button><button class="quiet" data-act="copy-script">Copy script</button><button class="quiet" data-act="save-script">${disk.ok ? 'Save as .txt in folder' : 'Download as .txt'}</button></div>
@@ -298,7 +334,7 @@ function drawDrawer() {
       <div class="field"><span id="ref-l">Reference video link</span><div class="ref"><input type="url" data-f="ref" value="${esc(v.ref)}" placeholder="Paste a video link" aria-labelledby="ref-l">${/^https?:\/\//i.test(v.ref || '') ? `<a href="${esc(v.ref)}" target="_blank" rel="noopener">Open</a>` : ''}</div></div></div>
       <div class="line pills">${S.steps.map(s => `<label class="chk"><input type="checkbox" class="tick" data-dtick="${s.id}" data-key="d-${s.id}"${v.steps[s.id] ? ' checked' : ''}>${esc(s.name)}</label>`).join('')}</div>
     </section>
-    ${fresh ? '' : uploads}${script}
+    ${script}
     ${fresh ? '' : fileAndRecreations}
     <section><h3>Notes</h3><textarea data-f="notes" aria-label="Notes" placeholder="Shots, music, hashtags or anything to remember">${esc(v.notes)}</textarea></section>
     <div><button class="quiet danger" data-act="delete-video">${fresh ? 'Discard this video' : 'Delete from register'}</button></div></div>`;
@@ -329,18 +365,17 @@ $('#modal').addEventListener('close', () => hideToastIfHosted());
 function hideToastIfHosted() { if (toastEl.parentNode !== document.body) hideToast(); }
 
 $('#drawer').addEventListener('input', e => {
-  const v = vid(ui.open), { f, u, p } = e.target.dataset;
+  const v = vid(ui.open), { f } = e.target.dataset;
   if (!v) return;
   if (['title', 'script', 'notes', 'path', 'ref'].includes(f)) { v[f] = e.target.value; if (f === 'path') v.keep = true; }
-  else if (u) up(v, u)[p] = e.target.value;
   else return;
   undoCopy = null; save();
   if (f === 'script') countWords(v);
 });
 $('#drawer').addEventListener('change', e => {
-  const v = vid(ui.open), el = e.target, { f, dtick, u, p } = el.dataset;
+  const v = vid(ui.open), el = e.target, { f, dtick } = el.dataset;
   if (!v) return;
-  if (dtick) { mutate(() => setTick(v, dtick, el.checked)); drawDrawer(); }
+  if (dtick) { const on = el.checked; mutate(() => setTick(v, dtick, on)); drawDrawer(); if (on) flash(`#drawer [data-key="d-${dtick}"]`, 'just'); }
   else if (f === 'no') {
     const n = parseInt(el.value, 10);
     if (!(n > 0)) { el.value = v.no; return; }
@@ -356,7 +391,7 @@ $('#drawer').addEventListener('change', e => {
     const fresh = ui.fresh === v.id, no = fresh && ui.noSet !== v.id || taken(el.value, v.no, v.id) ? nextNo(el.value) : v.no, old = v.no;
     mutate(() => { v.folder = el.value; v.no = no; }); drawDrawer();
     if (no !== old && (!fresh || ui.noSet === v.id)) toast(`Number ${old} was taken in that folder, so this is now ${no}.`);
-  } else if (u && p === 'link' || f === 'path' || f === 'ref') softDraw();
+  } else if (f === 'path' || f === 'ref') softDraw();
 });
 
 /* ---------- reading view for voice over ---------- */
@@ -422,8 +457,16 @@ function renderDailyButton() {
   $('#daily-btn').innerHTML = `Daily tasks <span class="n">${s.done}/${s.total}</span>`;
   $('#daily-btn').classList.toggle('all-done', s.total > 0 && s.done === s.total);
 }
+/** Side panel on wide screens: videos created in the last 7 days. */
+function renderRail() {
+  const days = [6, 5, 4, 3, 2, 1, 0].map(n => { const day = daysBack(n); return { day, n: shown().filter(v => v.created === day && !isBlank(v)).length }; });
+  const most = Math.max(1, ...days.map(d => d.n)), sum = days.reduce((t, d) => t + d.n, 0);
+  $('#rail').innerHTML = `<section class="card"><h3>Created in the last 7 days</h3><p class="score">${sum} <small>${sum === 1 ? 'video' : 'videos'}</small></p>
+      <div class="wk" role="list">${days.map(d => `<div role="listitem" tabindex="0"${d.day === today() ? ' data-today' : ''} aria-label="${esc(dayText(d.day, { weekday: 'long', day: 'numeric', month: 'long' }))}: ${plural(d.n, 'video')}"><span class="col"><b>${d.n}</b><i style="height:${d.n / most * 100}%"></i></span><span class="sub">${dayText(d.day, { weekday: 'short' })}</span></div>`).join('')}</div></section>`;
+}
 function drawDaily() {
   const d = $('#daily'), day = taskDay || today(), now = dayScore(day), key = d.contains(document.activeElement) && document.activeElement.dataset.key, top = d.scrollTop;
+  const bars = meters(d);
   hideToastIfHosted();
   const isToday = day === today();
   d.innerHTML = `<div class="d-head"><h2>Daily tasks</h2><button data-act="close-daily">Close</button></div><div class="d-body">
@@ -439,6 +482,7 @@ function drawDaily() {
       const x = daysBack(n), r = n ? S.days?.[x] : dayScore(x);
       return `<button data-act="task-day" data-id="${n ? x : ''}" data-key="day-${n}" aria-pressed="${x === day}" class="${r?.total && r.done === r.total ? 'full' : ''}"><span>${dayText(x, { weekday: 'short' })}</span><b>${r?.total ? `${r.done}/${r.total}` : '–'}</b></button>`;
     }).join('')}</div><p class="sub">Click a day to see it or to tick something you forgot.</p></section></div>`;
+  slideMeters(d, bars);
   d.scrollTop = top;
   if (key) d.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
 }
@@ -467,7 +511,7 @@ $('#daily').addEventListener('submit', e => {
 });
 // A page left open overnight moves on to the new day
 let lastDay = today();
-setInterval(() => { if (lastDay !== today()) { lastDay = today(); renderDailyButton(); if ($('#daily').open && !taskEdit) drawDaily(); } }, 30000);
+setInterval(() => { if (lastDay !== today()) { lastDay = today(); renderDailyButton(); renderRail(); if ($('#daily').open && !taskEdit) drawDaily(); } }, 30000);
 
 /* ---------- small dialogs ---------- */
 function modal(html) {
@@ -742,7 +786,10 @@ const actions = {
     const f = S.folders.find(x => x.id === ui.folder);
     mutate(() => { S.folders = S.folders.filter(x => x !== f); }, `Deleted folder ${f.name}.`);
   },
-  skip: p => { const v = vid(ui.open); mutate(() => { const u = up(v, p); u.skip = !u.skip; }); drawDrawer(); },
+  unskip: at => {
+    const i = at.indexOf(':'), p = at.slice(0, i), v = vid(at.slice(i + 1));
+    mutate(() => { up(v, p).skip = false; }, `v${v.no}: ${colName(p)} planned again.`);
+  },
   'copy-script': async () => {
     try { await navigator.clipboard.writeText(vid(ui.open).script); toast('Script copied.'); } catch { toast('The browser blocked copying. Select the text and press Ctrl+C.'); }
   },
@@ -790,6 +837,11 @@ const actions = {
     mutate(() => { S.videos = S.videos.filter(x => x.id !== v.id); S.videos.forEach(x => { if (x.of === v.id) x.of = null; }); }, `Deleted v${v.no} from the register. The video file is untouched.`);
   },
   settings,
+  theme: t => {
+    if (t === themeNow()) return;
+    localStorage.setItem(KEY + '-theme', t);
+    if (document.startViewTransition && !calm.matches) document.startViewTransition(() => setTheme(t)); else setTheme(t);
+  },
   'add-step': async () => {
     $('#modal').close();
     const n = await askName('Add column', 'Column name', '', 'Add column', S.steps);
@@ -834,9 +886,13 @@ $('#list').addEventListener('click', e => {
   const on = e.target.checked, ids = pageRows().map(v => v.id), a = ids.indexOf(ui.last?.id), b = ids.indexOf(tick);
   const range = e.shiftKey && ui.last?.col === col && a >= 0 ? ids.slice(Math.min(a, b), Math.max(a, b) + 1) : [tick];
   ui.last = { id: tick, col };
-  const v = vid(tick);
+  const v = vid(tick), open = new Set(range.filter(id => !isComplete(vid(id))));
   mutate(() => range.forEach(id => setTick(vid(id), col, on)),
     range.length > 1 ? `${colName(col)} ${on ? 'ticked' : 'unticked'} for ${range.length} videos.` : `v${v.no}: ${colName(col)} ${on ? 'ticked' : 'unticked'}.`);
+  if (on) for (const id of range) {
+    flash(`[data-key="t-${id}-${col}"]`, 'just');
+    if (open.has(id) && isComplete(vid(id))) flash(`tr:has([data-tick="${id}"])`, 'won');
+  }
 });
 $('#search').addEventListener('input', e => { ui.q = e.target.value; ui.page = 0; renderList(); });
 $('#list').addEventListener('change', e => { if (e.target.id === 'page-pick') goPage(+e.target.value); });
@@ -858,6 +914,7 @@ $('#quick').addEventListener('submit', e => {
 });
 // Keep two open tabs in step
 window.addEventListener('storage', e => {
+  if (e.key === KEY + '-theme') return setTheme(e.newValue);
   if (e.key !== storeKey) return;
   S = load(); undoCopy = null; render(); if (ui.open) drawDrawer();
 });
@@ -871,6 +928,7 @@ function renderAccount() {
 auth.ready(async () => {
   if (auth.uid) await cloud.open(); else S = load();
   if (S.videos.some(isBlank)) { S.videos = S.videos.filter(v => !isBlank(v)); save(); }
+  const app = $('.app'); app.classList.add('enter'); setTimeout(() => app.classList.remove('enter'), 1000);
   render(); renderAccount();
   // The account's list comes first, then the copy in the video folder
   if (auth.uid) await Promise.race([cloud.sync(), new Promise(r => setTimeout(r, 10000))]);

@@ -5,13 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Mr Informative – Video Register</title>
+<script>
+// Before anything is drawn, so the page does not flash in the other theme
+document.documentElement.dataset.theme = localStorage.getItem('mr-informative-register-theme') === 'light' ? 'light' : 'dark';
+</script>
 <link rel="icon" type="image/png" href="logo.png?v=3">
 <link rel="preload" href="fonts/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=30">
+<link rel="stylesheet" href="styles.css?v=39">
 </head>
 <body>
 <div class="auth-bg" aria-hidden="true"><i class="floor"></i><i class="embers"></i><i class="shade"></i></div>
 <div id="auth" class="auth"></div>
+<div class="themes auth-themes" role="group" aria-label="Theme">
+  <button type="button" data-act="theme" data-id="dark"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.500 12A7 7 0 0 1 8 3.500a7 7 0 1 0 8.500 8.500z"/></svg>Dark</button>
+  <button type="button" data-act="theme" data-id="light"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.500"/><path d="M10 2v1.500M10 16.500V18M2 10h1.500M16.500 10H18M4.300 4.300l1.100 1.100M14.600 14.600l1.100 1.100M15.700 4.300l-1.100 1.100M5.400 14.600l-1.100 1.100"/></svg>Light</button>
+</div>
 <div class="app">
   <aside class="side">
     <div class="brand"><span class="logo"><img src="logo.png?v=3" alt="" width="56" height="56"></span><h1>Mr Informative<span>Video register</span></h1></div>
@@ -19,6 +27,10 @@
     <div class="side-foot">
       <div id="disk"></div>
       <button class="quiet" data-act="settings">Columns and backup</button>
+      <div class="themes" role="group" aria-label="Theme">
+        <button type="button" data-act="theme" data-id="dark"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.500 12A7 7 0 0 1 8 3.500a7 7 0 1 0 8.500 8.500z"/></svg>Dark</button>
+        <button type="button" data-act="theme" data-id="light"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.500"/><path d="M10 2v1.500M10 16.500V18M2 10h1.500M16.500 10H18M4.300 4.300l1.100 1.100M14.600 14.600l1.100 1.100M15.700 4.300l-1.100 1.100M5.400 14.600l-1.100 1.100"/></svg>Light</button>
+      </div>
       <div id="account"></div>
     </div>
   </aside>
@@ -42,6 +54,7 @@
     </form>
     <div id="list"></div>
   </main>
+  <aside id="rail" class="rail" aria-label="Recently created videos"></aside>
 </div>
 <dialog id="drawer" class="drawer" aria-label="Video details"></dialog>
 <dialog id="daily" class="drawer" aria-label="Daily tasks"></dialog>
@@ -52,6 +65,6 @@
 <script src="vendor/supabase.js"></script>
 <script src="auth.js?v=9"></script>
 <script src="cloud.js?v=1"></script>
-<script src="app.js?v=26"></script>
+<script src="app.js?v=35"></script>
 </body>
 </html>
