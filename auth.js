@@ -1,5 +1,24 @@
 'use strict';
 /* Log in and sign up page, using Supabase Auth. Settings are in supabase-config.js. */
+/* Thumbnails behind the login card, from the posters folder. Add a file there and its name here; WIDE ones are 16:9, the rest 9:16. */
+(() => {
+  const WIDE = ['titanic', 'sea-link'];
+  const POSTERS = ['rumble-strips', 'wrong-blood', 'train-accident', 'titanic', 'welding', 'race-lanes', 'pimple', 'kalpana-chawla', 'cave-747', 'tooth-germ', 'sea-link', 'train-robbery', 'india-centre', 'tooth-decay', 'bihar-1981'];
+  const COLS = 13, EACH = 7, wall = document.querySelector('.auth-bg .wall');
+  // Neighbouring columns show different posters. Each column holds its posters twice, so the drift loops without a jump.
+  // Lazy: nothing downloads when already logged in.
+  wall.innerHTML = Array.from({ length: COLS }, (_, c) => {
+    const imgs = Array.from({ length: EACH }, (_, i) => POSTERS[(c * EACH + i) % POSTERS.length])
+      .map(p => `<img src="posters/${p}.jpg" alt="" loading="lazy"${WIDE.includes(p) ? ' class="wide"' : ''}>`).join('');
+    return `<div class="col" style="--i:${c - (COLS - 1) / 2};--at:${(c * 0.37 % 1).toFixed(2)}"><div class="strip">${imgs}${imgs}</div></div>`;
+  }).join('');
+  // The wall turns a little towards the mouse
+  if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) addEventListener('pointermove', e => {
+    if (document.documentElement.dataset.auth !== 'locked') return;
+    wall.style.setProperty('--ry', ((e.clientX / innerWidth - .5) * 7).toFixed(2));
+    wall.style.setProperty('--rx', ((.5 - e.clientY / innerHeight) * 5).toFixed(2));
+  }, { passive: true });
+})();
 const auth = (() => {
   const STORE = 'mr-informative-auth', PASTED = 'mr-informative-supabase-key';
   const root = document.documentElement, box = document.querySelector('#auth');

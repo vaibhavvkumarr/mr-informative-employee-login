@@ -41,17 +41,20 @@ h2,h3{text-wrap:balance}
 
 :root:not([data-auth=open]) .app,:root:not([data-auth=locked]) .auth{display:none!important}
 .auth{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;position:relative;isolation:isolate}
-/* Behind the login card: red light, a floor grid and rising embers */
+/* Behind the login card: a curved 3D wall of our video thumbnails that wraps around the viewer. --w is the width of one poster; every distance is a multiple of it */
 :root:not([data-auth=locked]) .auth-bg{display:none}
-.auth-bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;perspective:1500px;background:radial-gradient(60% 70% at 12% 8%,#8f0d0899,#0000),radial-gradient(55% 65% at 92% 88%,#a3150c80,#0000),radial-gradient(40% 45% at 88% 4%,#6b240566,#0000),#080404}
-.auth-bg *{position:absolute}
-.auth-bg .floor{left:-50%;right:-50%;top:62%;height:90%;background:repeating-linear-gradient(90deg,#ff41364d 0 1px,#0000 1px 80px),repeating-linear-gradient(#ff41364d 0 1px,#0000 1px 80px);transform:rotateX(74deg);transform-origin:top;mask:linear-gradient(#000,#0000 85%)}
-.auth-bg .embers{inset:0 0 -840px;background:radial-gradient(circle at 43px 419px,#ff4136 0 1.5px,#ff41364d 2.5px,#0000 6px),radial-gradient(circle at 48px 563px,#ffb199 0 1px,#ff41364d 2px,#0000 4px),radial-gradient(circle at 117px 534px,#ffb199 0 1.5px,#ff41364d 2.5px,#0000 6px),radial-gradient(circle at 140px 443px,#ffb199 0 1px,#ff41364d 2px,#0000 4px),radial-gradient(circle at 185px 449px,#ffb199 0 1.5px,#ff41364d 2.5px,#0000 6px),radial-gradient(circle at 232px 243px,#ff4136 0 2.5px,#ff41364d 3.5px,#0000 10px),radial-gradient(circle at 315px 605px,#ff4136 0 2.5px,#ff41364d 3.5px,#0000 10px),radial-gradient(circle at 320px 241px,#ffb199 0 2px,#ff41364d 3px,#0000 8px),radial-gradient(circle at 402px 311px,#ff7a5c 0 2.5px,#ff41364d 3.5px,#0000 10px),radial-gradient(circle at 433px 599px,#ff7a5c 0 1.5px,#ff41364d 2.5px,#0000 6px),radial-gradient(circle at 491px 200px,#ffb199 0 2.5px,#ff41364d 3.5px,#0000 10px),radial-gradient(circle at 525px 207px,#ff7a5c 0 2.5px,#ff41364d 3.5px,#0000 10px),radial-gradient(circle at 570px 79px,#ff4136 0 1px,#ff41364d 2px,#0000 4px),radial-gradient(circle at 619px 523px,#ff4136 0 1px,#ff41364d 2px,#0000 4px),radial-gradient(circle at 655px 336px,#ff7a5c 0 2.5px,#ff41364d 3.5px,#0000 10px),radial-gradient(circle at 723px 385px,#ff7a5c 0 2.5px,#ff41364d 3.5px,#0000 10px),radial-gradient(circle at 763px 730px,#ffb199 0 1.5px,#ff41364d 2.5px,#0000 6px),radial-gradient(circle at 798px 552px,#ff7a5c 0 1px,#ff41364d 2px,#0000 4px),radial-gradient(circle at 851px 309px,#ff4136 0 1.5px,#ff41364d 2.5px,#0000 6px),radial-gradient(circle at 869px 443px,#ffb199 0 1px,#ff41364d 2px,#0000 4px),radial-gradient(circle at 915px 515px,#ff7a5c 0 1.5px,#ff41364d 2.5px,#0000 6px),radial-gradient(circle at 998px 94px,#ff4136 0 1px,#ff41364d 2px,#0000 4px);background-size:1000px 840px;opacity:.85}
-.auth-bg .shade{inset:0;background:radial-gradient(circle at 50% 50%,#080404b3,#08040400 480px),linear-gradient(#0000 70%,#080404b3)}
+.auth-bg{--w:max(165px,12vw,16vh);position:fixed;inset:0;overflow:hidden;pointer-events:none;perspective:calc(var(--w)*5);background:#080404}
+.auth-bg .wall{position:absolute;top:50%;left:50%;transform-style:preserve-3d;transform:translateZ(calc(var(--w)*2.4)) rotateZ(-9deg) rotateX(calc(7deg + var(--rx,0)*1deg)) rotateY(calc(var(--ry,0)*1deg));transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.auth-bg .col{position:absolute;left:calc(var(--w)/-2);width:var(--w);transform:rotateY(calc(var(--i)*-13.6deg)) translateZ(calc(var(--w)*-4.5))}
+.auth-bg .strip{position:absolute;inset:0 0 auto;transform:translateY(calc(-25% - var(--at)*50%))}
+.auth-bg img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;margin-bottom:calc(var(--w)*.08);border-radius:calc(var(--w)*.05);background:#1a0d0c}
+.auth-bg img.wide{aspect-ratio:16/9}
+.auth-bg .shade{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#c4140a4d,#0000 560px),radial-gradient(75% 95% at 50% 50%,#080404bf,#08040459 60%,#08040433),linear-gradient(#08040499,#0000 25%,#0000 75%,#080404b3)}
 @media (prefers-reduced-motion:no-preference){
-.auth-bg .embers{animation:auth-rise 48s linear infinite}
+.auth-bg .strip{animation:wall-drift 110s linear calc(var(--at)*-110s) infinite}
+.auth-bg .col:nth-child(even) .strip{animation-direction:reverse}
 }
-@keyframes auth-rise{to{transform:translateY(-840px)}}
+@keyframes wall-drift{from{transform:translateY(-25%)}to{transform:translateY(-75%)}}
 .auth-card{position:relative;width:min(420px,100%);border:1px solid transparent;border-radius:22px;background:var(--dome) padding-box,linear-gradient(180deg,#2a1a1af2,#0d0808f5) padding-box,linear-gradient(160deg,#ff8d80,#6e1511 30%,#3a1d1b 62%,#d4170d) border-box;box-shadow:inset 0 1px #ffffff66,0 40px 90px -20px #000,0 0 110px -10px #e0100070;padding:36px 34px 28px;display:grid;gap:16px}
 .auth-card>*{position:relative}
 .auth-card::before{content:"";position:absolute;inset:0;border-radius:21px;pointer-events:none;background:radial-gradient(420px circle at var(--x,50%) var(--y,0%),#ff5a4a24,#0000 70%)}
@@ -433,8 +436,8 @@ a{color:var(--pen)}
   #search{background-color:#fff}
   .themes,.auth-tabs{background:#e9dddb;box-shadow:inset 0 2px 5px #5a1f1a2e}
   .auth-tabs button[aria-pressed=true]{background:var(--gloss-dark);border-color:#c9b1ae;box-shadow:0 3px 8px #5a1f1a33}
-  .auth-bg{background:radial-gradient(60% 70% at 12% 8%,#ff8d8099,#0000),radial-gradient(55% 65% at 92% 88%,#ff7a6b80,#0000),radial-gradient(40% 45% at 88% 4%,#ffd29a80,#0000),#fbf1ef}
-  .auth-bg .shade{background:radial-gradient(circle at 50% 50%,#fffc,#fff0 480px)}
+  .auth-bg{background:#fbf1ef}
+  .auth-bg .shade{background:radial-gradient(circle at 50% 50%,#ff5a4a40,#0000 560px),radial-gradient(75% 95% at 50% 50%,#fbf1efbf,#fbf1ef66 60%,#fbf1ef40),linear-gradient(#fbf1ef80,#0000 25%,#0000 75%,#fbf1ef99)}
   .auth-card{background:var(--dome) padding-box,linear-gradient(180deg,#fffafaf2,#f6e9e7f5) padding-box,linear-gradient(160deg,#fff,#f0958c 30%,#e9cfcc 62%,#d4170d) border-box;box-shadow:inset 0 1px #fff,0 40px 80px -24px #7a14108c,0 0 90px -10px #ff5a4a80}
   .logo{box-shadow:0 0 16px #ff1e1459,0 4px 10px #5a1f1a80}
   .auth-card .logo{box-shadow:0 0 40px #ff1e1466,0 14px 24px -8px #5a1f1a}

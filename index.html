@@ -11,10 +11,10 @@ document.documentElement.dataset.theme = localStorage.getItem('mr-informative-re
 </script>
 <link rel="icon" type="image/png" href="logo.png?v=3">
 <link rel="preload" href="fonts/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=39">
+<link rel="stylesheet" href="styles.css?v=42">
 </head>
 <body>
-<div class="auth-bg" aria-hidden="true"><i class="floor"></i><i class="embers"></i><i class="shade"></i></div>
+<div class="auth-bg" aria-hidden="true"><div class="wall"></div><div class="shade"></div></div>
 <div id="auth" class="auth"></div>
 <div class="themes auth-themes" role="group" aria-label="Theme">
   <button type="button" data-act="theme" data-id="dark"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.500 12A7 7 0 0 1 8 3.500a7 7 0 1 0 8.500 8.500z"/></svg>Dark</button>
@@ -63,7 +63,7 @@ document.documentElement.dataset.theme = localStorage.getItem('mr-informative-re
 <div id="toast" class="toast" role="status" aria-live="polite" popover="manual"></div>
 <script src="supabase-config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="auth.js?v=9"></script>
+<script src="auth.js?v=11"></script>
 <script src="cloud.js?v=1"></script>
 <script src="app.js?v=35"></script>
 </body>
